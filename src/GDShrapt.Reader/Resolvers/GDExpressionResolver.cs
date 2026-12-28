@@ -237,6 +237,20 @@ namespace GDShrapt.Reader
                 {
                     if (dualOperatorExpression.OperatorType == GDDualOperatorType.Null)
                     {
+                        // A leading dot continues the receiver across a line break.
+                        // Move the pending trivia between the receiver and the dot.
+                        if (c == '.' && dualOperatorExpression.AllowNewLines)
+                        {
+                            var trivia = new List<GDSyntaxToken>(dualOperatorExpression.Form.GetAllTokensAfter(0));
+                            _expression = dualOperatorExpression.LeftExpression;
+                            var member = new GDMemberOperatorExpression(_intendation);
+                            PushAndSwap(state, member);
+                            foreach (var token in trivia)
+                                member.Form.AddBeforeActiveToken(token);
+                            state.PassChar(c);
+                            return;
+                        }
+
                         // A ternary 'if' may continue the expression across the line break,
                         // so probe for the keyword before treating the wrapper as a terminator.
                         if (c == 'i' && !_ifExpressionChecked)
