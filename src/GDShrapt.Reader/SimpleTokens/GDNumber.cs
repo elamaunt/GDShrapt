@@ -6,7 +6,7 @@ namespace GDShrapt.Reader
 {
     public sealed class GDNumber : GDLiteralToken
     {
-        private static readonly char[] FloatIndicators = { '.', 'e' };
+        private static readonly char[] FloatIndicators = { '.', 'e', 'E' };
 
         readonly StringBuilder _stringBuilder = new StringBuilder();
 
@@ -148,8 +148,10 @@ namespace GDShrapt.Reader
                         return;
                     }
 
-                    if ((c == 'e' || c == 'E') && _type == GDNumberType.Double && !_isExponentialPart)
+                    if ((c == 'e' || c == 'E') && !_isExponentialPart &&
+                        (_type == GDNumberType.LongDecimal || _type == GDNumberType.Double))
                     {
+                        _type = GDNumberType.Double;
                         _justSwitchedToExponentialPart = true;
                         _isExponentialPart = true;
                         _stringBuilder.Append(c);
