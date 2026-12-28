@@ -135,7 +135,7 @@ namespace GDShrapt.Reader
                 }
                 else
                 {
-                    CompleteAsStatement(state, _sequenceBuilder.ToString());
+                    CompleteAsStatement(state, _sequenceBuilder.ToString(), c == '.');
                     state.PassChar(c);
                 }
             }
@@ -203,7 +203,7 @@ namespace GDShrapt.Reader
             state.PassLeftSlashChar();
         }
 
-        private GDStatement CompleteAsStatement(GDReadingState state, string sequence)
+        private GDStatement CompleteAsStatement(GDReadingState state, string sequence, bool memberAccess = false)
         {
             _sequenceBuilder.Clear();
             _statementResolved = true;
@@ -266,7 +266,7 @@ namespace GDShrapt.Reader
                     }
                 default:
                     {
-                        if (state.Settings.DetectKeywordFragments && sequence != null)
+                        if (!memberAccess && state.Settings.DetectKeywordFragments && sequence != null)
                         {
                             var possibleKw = GDKeywordPrefixMatcher.FindPrefixMatch(
                                 sequence, GDKeywordPrefixMatcher.StatementLevelKeywords,
